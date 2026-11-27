@@ -4,3 +4,6 @@ venv/
 node_modules/
 __pycache__/
 *.pyc
+
+#environment variables
+project/e-commerce-backend/.env

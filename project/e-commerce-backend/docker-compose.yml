@@ -1,0 +1,30 @@
+name: e-commerce-backend
+services:
+  db:
+    image: postgres:17
+    container_name: ecommerce_db
+
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER} #username
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD} #password
+      POSTGRES_DB: ${POSTGRES_DB} #dabba
+
+    ports:
+      - "127.0.0.1:${POSTGRES_PORT}:5432" #localhost:5432
+
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+
+    healthcheck:
+      test: [
+        "CMD-SHELL", 
+        "pg_isready -U $${POSTGRES_USER} -d $${POSTGRES_DB}" #$$ results to $ so it becomes ${PG_USER} = value
+      ]
+      interval: 5s
+      timeout:  5s
+      retries: 5
+      start_period: 5s
+
+volumes:
+  postgres_data:
