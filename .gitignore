@@ -1,9 +1,26 @@
 .vscode/
 .venv/
+project\e-commerce-backend\.venv
 venv/
 node_modules/
 __pycache__/
+project/e-commerce-backend/app/__pycache__/
+project/e-commerce-backend/app/api/__pycache__/
+project/e-commerce-backend/app/api/core/__pycache__/
+
 *.pyc
 
+##logs
+# Generated application logs
+logs/*.log
+logs/*.log.*
+
+project/e-commerce-backend/logs/*.log
+project/e-commerce-backend/logs/*.log.*
+
+# Keep the logs directory in Git
+!logs/.gitkeep
+
 #environment variables
-project/e-commerce-backend/.env
+/project/e-commerce-backend/.env
+/project/e-commerce-backend/uv.lock
