@@ -22,10 +22,10 @@ if TYPE_CHECKING:
 class Payment(Base):
     __tablename__ = "payments"
 
-    id: Mapped[int] = mapped_column(primary_key=True, autoincrement=True)
+    payment_id: Mapped[int] = mapped_column(primary_key=True, autoincrement=True)
 
     order_id: Mapped[int] = mapped_column(
-        ForeignKey("orders.id", ondelete="RESTRICT"), #cannot delete order with payments
+        ForeignKey("orders.order_id", ondelete="RESTRICT"), #cannot delete order with payments
         nullable=False,
     )
 

@@ -22,7 +22,7 @@ if TYPE_CHECKING: #avoids unnecessary runtime imports. for circular imports, we 
 class User(Base):
     __tablename__ = "users"
 
-    id: Mapped[int] = mapped_column(primary_key=True, autoincrement=True)
+    user_id: Mapped[int] = mapped_column(primary_key=True, autoincrement=True)
     name: Mapped[str] = mapped_column(String(200), nullable=False)
     email: Mapped[str] = mapped_column(String(200), nullable=False, unique=True)
 
@@ -44,6 +44,6 @@ class User(Base):
     )
 
     __table_args__ = (
-        CheckContstraint("initial_balance >= 0", name="check_initial_balance_non_negative"),
+        CheckConstraint("initial_balance >= 0", name="check_initial_balance_non_negative"),
         CheckConstraint("wallet_balance >=0", name="check_wallet_balance_non_negative"),
     )

@@ -21,15 +21,15 @@ importing the module at runtime, but still have access to the type hints during 
 """
 if TYPE_CHECKING: 
     from app.models.user import User
-    from app.models.payment import payment
+    from app.models.payment import Payment
 
 class Order(Base):
     __tablename__ = "orders"
 
-    id: Mapped[int] = mapped_column(primary_key=True, autoincrement=True)
+    order_id: Mapped[int] = mapped_column(primary_key=True, autoincrement=True)
     
     user_id: Mapped[int] = mapped_column(
-        ForeignKey("users.id", ondelete="RESTRICT"), #cannot delete user with orders
+        ForeignKey("users.user_id", ondelete="RESTRICT"), #cannot delete user with orders
         nullable=False,
         index=True,
     )
