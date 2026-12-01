@@ -31,7 +31,7 @@ class Order(Base):
     user_id: Mapped[int] = mapped_column(
         ForeignKey("users.user_id", ondelete="RESTRICT"), #cannot delete user with orders
         nullable=False,
-        index=True,
+        index=True, #improves query performance by allowing the database to use an index for faster lookups
     )
 
     product_name: Mapped[str] = mapped_column(String(200), nullable=False)

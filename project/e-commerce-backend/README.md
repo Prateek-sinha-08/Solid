@@ -38,7 +38,7 @@ ISP	Not directly introduced yet; we'll create focused interfaces for orders and 
 DIP	Configuration and logging are accessed through centralized interfaces; full business-layer dependency inversion comes when we implement repositories and services.
 
 
-![alt text](image.png)
+![image](image/README/image.png)
 
 
 Important transaction decision: repositories will not call commit() or rollback().
@@ -72,3 +72,28 @@ D — Dependency Inversion |	Services will depend on repository interfaces |	Hig
 - A payment record is created only for the full order amount.
 
 NOTE - One implementation detail: get_by_id_for_update() locks the selected database row, but the service must keep the transaction open until all purchase changes are committed or rolled back. The lock is not a permanent lock.
+
+
+## INtroducing service layer
+![1795964246830](image/README/1795964246830.png)
+
+
+## all services added and connected
+11. How are we applying all five SOLID principles?
+Principle	Where we apply it	Practical benefit
+S — SRP	Separate UserService, OrderService, PaymentService, repositories and Unit of Work	Each class has a focused responsibility.
+O — OCP	Service depends on repository and Unit of Work contracts	We can add alternative storage implementations without rewriting business rules.
+L — LSP	SQLAlchemy implementations honour repository contracts	An alternative repository should preserve the same expected behaviour.
+I — ISP	Separate UserRepository, OrderRepository and PaymentRepository	Classes only depend on the operations they need.
+D — DIP	Services depend on UnitOfWork and repository abstractions	Business rules don't depend directly on SQLAlchemy.
+
+The most important principle demonstrated here is DIP.
+
+Our PaymentService does not know:
+- How SQL queries are written.
+- How PostgreSQL connections are established.
+- How SQLAlchemy sessions are created.
+- How a database transaction is committed internally.
+It only knows the business operation and the abstractions it needs.
+
+That's the separation we want in a maintainable backend
