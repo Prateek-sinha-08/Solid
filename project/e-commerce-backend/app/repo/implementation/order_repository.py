@@ -18,14 +18,14 @@ class OrderRepository(OrderRepositoryInterface):
 
         return res.scalar_one_or_none()
 
-    async def get_by_id_for_update(self, order_id: int) -> Order | None:
+    async def get_order_by_id_for_update(self, order_id: int) -> Order | None:
         query = select(Order).where(Order.order_id == order_id).with_for_update()
 
         res = await self.session.execute(query)
 
         return res.scalar_one_or_none()
 
-    async def get_orders_by_user_id(self, user_id: int) -> list[Order]:
+    async def list_orders_by_user_id(self, user_id: int) -> list[Order]:
         query = select(Order).where(Order.user_id == user_id).order_by(Order.created_at.desc())
 
         res = await self.session.execute(query)

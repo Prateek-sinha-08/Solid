@@ -14,7 +14,7 @@ class UserRepositoryInterface(ABC):
         raise NotImplementedError
 
     @abstractmethod
-    async def get_by_id_for_update(self, user_id: int) -> User | None:
+    async def get_user_by_id_for_update(self, user_id: int) -> User | None:
         """find and lock a user by id for update"""
         raise NotImplementedError
 

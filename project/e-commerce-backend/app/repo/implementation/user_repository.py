@@ -18,14 +18,14 @@ class UserRepository(UserRepositoryInterface):
 
         return res.scalar_one_or_none()
     
-    async def get_by_id_for_update(self, user_id: int) -> User | None:
+    async def get_user_by_id_for_update(self, user_id: int) -> User | None:
         query = select(User).where(User.user_id == user_id).with_for_update() #generates a row-locking query on supported databases, including PostgreSQL.
 
         res = await self.session.execute(query)
 
         return res.scalar_one_or_none()
 
-    async def get_by_email(self, email: str) -> User | None:
+    async def get_user_by_email(self, email: str) -> User | None:
         query = select(User).where(User.email == email) 
 
         res = await self.session.execute(query)
