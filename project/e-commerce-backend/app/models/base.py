@@ -1,6 +1,6 @@
-from sqlalchemy.orm import declarative_base
+from sqlalchemy.orm import DeclarativeBase
 
-class Base(declarative_base()):
+class Base(DeclarativeBase):
     """Base class for all models."""
     # __abstract__ = True
     pass

@@ -8,11 +8,11 @@ class PaymentRepositoryInterface(ABC):
         raise NotImplementedError
 
     @abstractmethod
-    async def get_by_order_id(self, order_id: int) -> Payment | None:
-        """get a payment of the order by order id"""
+    async def get_payment_by_order_id(self, order_id: int) -> Payment | None:
+        """get a payment for an order by order id"""
         raise NotImplementedError
 
     @abstractmethod
-    async def list_by_user_id(self, user_id: int) -> list[Payment]:
-        """get all payments of the user by user id"""
+    async def list_payments_by_user_id(self, user_id: int) -> list[Payment]:
+        """get all payments for a user by user id"""
         raise NotImplementedError

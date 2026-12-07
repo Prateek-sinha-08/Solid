@@ -13,12 +13,12 @@ class OrderRepositoryInterface(ABC):
         raise NotImplementedError
 
     @abstractmethod
-    async def get_by_id_for_update(self, order_id: int) -> Order | None:
+    async def get_order_by_id_for_update(self, order_id: int) -> Order | None:
         """find and lock an order by id for update to solve concurrency issues"""
         raise NotImplementedError
 
     @abstractmethod
-    async def get_orders_by_user_id(self, user_id: int) -> list[Order]:
+    async def list_orders_by_user_id(self, user_id: int) -> list[Order]:
         """get all orders for a user by user id"""
         raise NotImplementedError
     

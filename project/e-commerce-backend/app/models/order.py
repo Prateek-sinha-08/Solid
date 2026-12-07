@@ -22,7 +22,9 @@ importing the module at runtime, but still have access to the type hints during 
 if TYPE_CHECKING: 
     from app.models.user import User
     from app.models.payment import Payment
+    from app.models.orderitems import OrderItem
 
+#represents the entire order placed by a user.
 class Order(Base):
     __tablename__ = "orders"
 
@@ -31,14 +33,15 @@ class Order(Base):
     user_id: Mapped[int] = mapped_column(
         ForeignKey("users.user_id", ondelete="RESTRICT"), #cannot delete user with orders
         nullable=False,
-        index=True,
+        index=True, #improves query performance by allowing the database to use an index for faster lookups
     )
 
-    product_name: Mapped[str] = mapped_column(String(200), nullable=False)
+    # product_name: Mapped[str] = mapped_column(String(200), nullable=False)
 
-    quantity: Mapped[int] = mapped_column(nullable=False)
-    unit_price: Mapped[Decimal] = mapped_column(Numeric(12, 2), nullable=False)
-    total_price: Mapped[Decimal] = mapped_column(Numeric(12, 2), nullable=False)
+    # quantity: Mapped[int] = mapped_column(nullable=False)
+    # unit_price: Mapped[Decimal] = mapped_column(Numeric(12, 2), nullable=False)
+    
+    total_price: Mapped[Decimal] = mapped_column(Numeric(12, 2), nullable=False) #total price of all items in the order + any extra fees if
 
     status: Mapped[str] = mapped_column(
         String(30),
@@ -61,6 +64,12 @@ class Order(Base):
         lazy="raise",
     )
 
+    items: Mapped[list["OrderItem"]] = relationship(
+        "OrderItem",
+        back_populates="order",
+        lazy="raise",
+    )
+
     payment: Mapped["Payment" | "None"] = relationship( #to access other table from this table, one to one relationship
         "Payment",
         back_populates="order",
@@ -71,8 +80,9 @@ class Order(Base):
 
 
     __table_args__ = (
-        CheckConstraint("quantity > 0", name="check_order_quantity_positive"),
-        CheckConstraint("unit_price >= 0", name="check_order_unit_price_non_negative"),
-        CheckConstraint("total_price >= 0", name="check_order_total_price_non_negative"),
+        # CheckConstraint("quantity > 0", name="check_order_quantity_positive"),
+        # CheckConstraint("unit_price >= 0", name="check_order_unit_price_non_negative"),
+        # CheckConstraint("total_price >= 0", name="check_order_total_price_non_negative"),
+        CheckConstraint("total_price >=0", name="check_order_total_price_non_negative"),
         CheckConstraint("status IN ('pending', 'paid', 'cancelled')", name="check_order_status_valid"),
     )

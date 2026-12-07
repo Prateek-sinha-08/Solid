@@ -39,6 +39,7 @@ async def get_db() -> AsyncIterator[AsyncSession]:
             yield session
 
         except Exception as e:
+            await session.rollback()
             log.error(f"Database session error: {e}")
             raise
         finally:
