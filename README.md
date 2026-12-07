@@ -61,3 +61,10 @@ Now:
      FlyingBird      Penguin
         /    \
    Sparrow   Eagle
+
+
+4. I -> Interface segregation Principle -> it says if a sub-class doesn't used the absmethod then you need to create a new interface(contract). ALso LSP and ISP works together means, if an interface is saying an Employee (ABC) can eat (absmethod) but Robot(Employee) raises notimplemented error then it's a voilation of LSP that's why LSP and ISP works together. In such case, creates three new Interface ([Workable, Sleepable, Eatable]).
+
+
+5. D -> Dependency INversion Principle 
+https://app.notion.com/p/SOLID-Principle-3bb84bb38c7b80548388e58ba5fe1331?p=3be84bb38c7b80c29c96d5ae10070432&pm=s
