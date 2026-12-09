@@ -1,22 +1,11 @@
-"""
-1. Lock the user row.
-2. Lock the order row.
-3. Verify that the order belongs to the user.
-4. Verify that the order is pending.
-5. Verify that no payment already exists.
-6. Check the wallet balance.
-7. Deduct the full order amount.
-8. Change order status to paid.
-9. Create one payment record.
-10. Commit all changes.
-"""
+"""Wallet payment use cases for orders."""
+
 from typing import Callable
 
 from sqlalchemy.exc import IntegrityError
 
 from app.models.payment import Payment
 from app.services.uow import UnitOfWork
-
 from app.services.exception import (
     ConflictError,
     InsufficientBalanceError,
@@ -24,92 +13,69 @@ from app.services.exception import (
     NotFoundError,
 )
 
+
 class PaymentService:
-    def __init__(
-        self, 
-        uow_factory: Callable[[], UnitOfWork]
-    ):
-        self.uow_factory = uow_factory
+    """
+    Pays for pending orders from the user's wallet.
 
-    async def pay_order(
-        self,
-        user_id: int,
-        order_id: int,
-    ) -> Payment:
-        
+    Concurrency: locks user row then order row; duplicate payments
+    blocked by app check + UNIQUE(order_id) on payments.
+    """
+
+    def __init__(self, uow_factory: Callable[[], UnitOfWork]) -> None:
+        self._uow_factory = uow_factory
+
+    async def pay_order(self, user_id: int, order_id: int) -> Payment:
+        """
+        Deduct wallet balance and mark order paid.
+
+        Args:
+            user_id: Payer (must own the order).
+            order_id: Pending order to pay.
+
+        Returns:
+            Created Payment row.
+        """
         try:
-            async with self.uow_factory() as uow:
-
-                #1. lock the user's wallet row first.
+            async with self._uow_factory() as uow:
                 user = await uow.users.get_user_by_id_for_update(user_id)
-
                 if user is None:
-                    raise NotFoundError(f"User not found.")
+                    raise NotFoundError("User not found")
 
-                #2. lock the order row.
                 order = await uow.orders.get_order_by_id_for_update(order_id)
-
                 if order is None or order.user_id != user_id:
-                    raise NotFoundError(f"Order not found.")
+                    raise NotFoundError("Order not found")
 
-                #3. order must be pending.
                 if order.status != "pending":
-                    raise ConflictError(f"Cannot pay a completed order.")
+                    raise ConflictError("Only pending orders can be paid")
 
-                #4. protect against duplicate payment records.
-                existing_payment = await uow.payments.get_payment_by_order_id(order_id)
+                if await uow.payments.get_payment_by_order_id(order_id) is not None:
+                    raise ConflictError("Payment already exists for this order")
 
-                if existing_payment is not None:
-                    raise ConflictError(f"Payment already exists for this order.")
+                amount = order.total_price
+                if amount <= 0:
+                    raise InvalidOperationError("Order total must be positive")
 
-                #5. always use the complete order price.
-                price = order.total_price
+                if user.wallet_balance < amount:
+                    raise InsufficientBalanceError("Insufficient balance")
 
-                if price <= 0:
-                    raise InvalidOperationError(f"Order price must be a positive number.")
-
-                #6. check wallet balance.
-                if user.wallet_balance < price:
-                    raise InsufficientBalanceError(f"Insufficient balance.")
-
-                #7. deduct the full order amount.
-                user.wallet_balance -= price
-
-                #8. change order status to paid.
+                user.wallet_balance -= amount
                 order.status = "paid"
 
-                #9. create one payment record.
-                payment = Payment(
-                    order_id=order_id,
-                    amount=price,
-                ) #order_id is the foreign key to the order table.
+                payment = Payment(order_id=order_id, amount=amount)
+                await uow.payments.create_payment(payment)
 
-                uow.payments.create_payment(payment) #creates the payment record in the database.
-                
-                #10. commit all changes.
                 await uow.commit()
-
                 return payment
 
-        except IntegrityError as e:
+        except IntegrityError as exc:
             raise ConflictError(
-                "Payment could not be recorder because of a "
-                "database contstraint conflict."
-            ) from e
+                "Payment could not be recorded due to a database constraint conflict"
+            ) from exc
 
-        
-    async def get_payment_history(
-        self,
-        user_id: int,
-    ) -> list[Payment]:
-        async with self.uow_factory() as uow:
-            user = await uow.users.get_user_by_id(user_id)
-
-            if user is None:
-                raise NotFoundError(f"User not found.")
-
-            payments = await uow.payments.list_payments_by_user_id(user_id)
-
-            return payments
-
-
+    async def get_payment_history(self, user_id: int) -> list[Payment]:
+        """List payments for all orders owned by the user."""
+        async with self._uow_factory() as uow:
+            if await uow.users.get_user_by_id(user_id) is None:
+                raise NotFoundError("User not found")
+            return await uow.payments.list_payments_by_user_id(user_id)

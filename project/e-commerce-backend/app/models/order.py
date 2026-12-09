@@ -65,8 +65,8 @@ class Order(Base):
     )
 
     items: Mapped[list["OrderItems"]] = relationship(
-        "OrderItems",
-        back_populates="orders",
+        "OrderItems", #target model (class name)
+        back_populates="order", #from orderitems.order in orderitems model (column name)
         cascade="all, delete-orphan",
         lazy="raise",
     )
