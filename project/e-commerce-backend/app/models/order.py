@@ -22,7 +22,7 @@ importing the module at runtime, but still have access to the type hints during 
 if TYPE_CHECKING: 
     from app.models.user import User
     from app.models.payment import Payment
-    from app.models.orderitems import OrderItem
+    from app.models.orderitems import OrderItems
 
 #represents the entire order placed by a user.
 class Order(Base):
@@ -64,9 +64,10 @@ class Order(Base):
         lazy="raise",
     )
 
-    items: Mapped[list["OrderItem"]] = relationship(
-        "OrderItem",
-        back_populates="order",
+    items: Mapped[list["OrderItems"]] = relationship(
+        "OrderItems",
+        back_populates="orders",
+        cascade="all, delete-orphan",
         lazy="raise",
     )
 
@@ -74,7 +75,7 @@ class Order(Base):
         "Payment",
         back_populates="order",
         uselist=False, #false because one order can have only one payment, and one payment can belong to only one order
-        passive_deleted="all",
+        passive_deletes="all",
         lazy="raise",
     )
 
