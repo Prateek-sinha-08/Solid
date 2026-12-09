@@ -1,8 +1,8 @@
 from decimal import Decimal
-from typign import Callable
+from typing import Callable
 
 from app.models.order import Order
-from app.services.uwo import UnitOfWork
+from app.services.uow import UnitOfWork
 from app.services.exception import (
     InvalidOperationError,
     NotFoundError,
@@ -18,6 +18,7 @@ class OrderService:
 
     async def create_order(
         self,
+        order_id: int,
         user_id: int,
         product_name: str,
         quantity: int,
@@ -42,15 +43,16 @@ class OrderService:
             total_price = unit_price * quantity
 
             order = Order(
+                order_id=order_id,
                 user_id=user_id,
-                product_name=product_name,
-                quantity=quantity,
-                unit_price=unit_price,
+                # product_name=product_name,
+                # quantity=quantity,
+                # unit_price=unit_price,
                 total_price=total_price,
                 status="pending",
             )
 
-            uow.orders.create_order(order)
+            await uow.orders.create_order(order)
 
             await uow.commit()
 
@@ -64,7 +66,7 @@ class OrderService:
 
         async with self.uow_factory() as uow:
 
-            order = await uow.orders.get_by_id(order_id)
+            order = await uow.orders.get_order_by_id(order_id)
 
             if order is None or order.user_id != user_id:
                 raise NotFoundError(f"Order not found.")
@@ -103,7 +105,7 @@ class OrderService:
             if order.status != "pending":
                 raise ConflictError(f"Cannot delete a completed order.")
 
-            uow.orders.delete_order(order)
+            await uow.orders.delete_order(order)
 
             await uow.commit()
 
