@@ -8,6 +8,8 @@ from app.repo.interface import (
     UserRepositoryInterface,
     PaymentRepositoryInterface,
     OrderRepositoryInterface,
+    OrderItemsRepositoryInterface,
+    ProductRepositoryInterface,
 )
 
 """ 
@@ -30,6 +32,16 @@ class UnitOfWork(ABC):
     @property
     @abstractmethod
     def payments(self) -> PaymentRepositoryInterface:
+        raise NotImplementedError
+
+    @property
+    @abstractmethod
+    def order_items(self) -> OrderItemsRepositoryInterface:
+        raise NotImplementedError
+
+    @property
+    @abstractmethod
+    def products(self) -> ProductRepositoryInterface:
         raise NotImplementedError
 
     @abstractmethod

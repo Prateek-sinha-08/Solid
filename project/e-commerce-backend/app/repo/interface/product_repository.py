@@ -89,6 +89,17 @@ class ProductRepositoryInterface(ABC):
         raise NotImplementedError
 
     @abstractmethod
+    async def increase_stock(
+        self,
+        product_id: int,
+        quantity: int,
+    ) -> bool:
+        """
+        Atomically increase product stock.
+        """
+        raise NotImplementedError
+
+    @abstractmethod
     async def decrease_stock(
         self,
         product_id: int,

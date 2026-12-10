@@ -21,7 +21,7 @@ if TYPE_CHECKING:
     from app.models.order import Order
     from app.models.product import Product
 
-class OrderItem(Base):
+class OrderItems(Base):
     __tablename__ = "order_items"
 
     order_item_id: Mapped[int] = mapped_column(primary_key=True, autoincrement=True)

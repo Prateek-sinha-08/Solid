@@ -8,7 +8,7 @@
 from decimal import Decimal
 from typing import Callable
 
-from sqlalchemy.ext import IntegrityError
+from sqlalchemy.exc import IntegrityError
 
 from app.models.user import User
 from app.services.uow import UnitOfWork
@@ -48,7 +48,7 @@ class UserService:
 
         try:
             async with self.uow_factory() as uow:
-                existing_user = await uow.users.get_by_email(normalized_email)
+                existing_user = await uow.users.get_user_by_email(normalized_email)
 
                 if existing_user is not None:
                     raise ConflictError("User with this email already exists")
@@ -60,7 +60,7 @@ class UserService:
                     wallet_balance=initial_balance,
                 )
 
-                uow.users.add(user)
+                uow.users.create_user(user)
 
                 await uow.commit()
 
@@ -78,7 +78,7 @@ class UserService:
     async def get_user(self, user_id: int) -> User:
         async with self.uow_factory() as uow:
 
-            user = await uow.users.get_by_id(user_id)
+            user = await uow.users.get_user_by_id(user_id)
 
             if user is None:
                 raise NotFoundError("User not found")

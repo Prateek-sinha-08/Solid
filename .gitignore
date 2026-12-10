@@ -1,3 +1,4 @@
+.cursor/**
 .vscode/
 .venv/
 project\e-commerce-backend\.venv

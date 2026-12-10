@@ -29,7 +29,7 @@ introducing circular imports at runtime.
 """
 
 if TYPE_CHECKING:
-    from app.models.order_item import OrderItem
+    from app.models.orderitems import OrderItem
 
 
 class Product(Base):
@@ -45,11 +45,6 @@ class Product(Base):
         nullable=False,
         index=True,
     )
-
-    # description: Mapped[str | None] = mapped_column(
-    #     Text,
-    #     nullable=True,
-    # )
 
     price: Mapped[Decimal] = mapped_column(
         Numeric(12, 2),
@@ -86,7 +81,7 @@ class Product(Base):
     # Relationship with OrderItem
     # One product can appear in multiple order items.
     order_items: Mapped[list["OrderItem"]] = relationship( #one to many r/w bcoz this product can be in multiple orders
-        "OrderItem",
+        "OrderItems",
         back_populates="product",
         lazy="raise",
     )
@@ -98,7 +93,7 @@ class Product(Base):
         ),
 
         CheckConstraint(
-            "stock_quantity >= 0",
+            "quantity >= 0",
             name="check_product_stock_non_negative",
         ),
     )

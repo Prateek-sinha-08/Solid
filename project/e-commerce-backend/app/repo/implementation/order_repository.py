@@ -10,6 +10,7 @@ class OrderRepository(OrderRepositoryInterface):
 
     async def create_order(self, order: Order) -> None:
         self.session.add(order)
+        await self.session.flush() #flush executes insert and makes generated o_id available without commiting the transaction.
 
     async def get_order_by_id(self, order_id: int) -> Order | None:
         query = select(Order).where(Order.order_id == order_id)
@@ -33,4 +34,4 @@ class OrderRepository(OrderRepositoryInterface):
         return list(res.scalars().all())
 
     async def delete_order(self, order: Order) -> None:
-        self.session.delete(order)
+        await self.session.delete(order)

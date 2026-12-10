@@ -67,19 +67,26 @@ class ProductRepository(ProductRepositoryInterface):
         """
         Retrieve products with pagination.
         """
-        query = select(Product)
-        if is_active:
-            query = query.where(Product.is_active.is_(True))
+        # query = select(Product)
+        # if is_active:
+        #     query = query.where(Product.is_active.is_(True))
         
 
-        query = query.offset(skip).limit(limit)
-        query = select(Product).where(Product.is_active == is_active).offset(skip).limit(limit)
+        # query = query.offset(skip).limit(limit)
+        # query = select(Product).where(Product.is_active == is_active).offset(skip).limit(limit)
 
+        # query = (
+        #     query
+        #     .order_by(Product.product_id.desc())
+        #     .offset(skip) # skip the first n records
+        #     .limit(limit) # limit the number of records returned
+        # )
         query = (
-            query
+            select(Product)
+            .where(Product.is_active.is_(is_active))
             .order_by(Product.product_id.desc())
-            .offset(skip) # skip the first n records
-            .limit(limit) # limit the number of records returned
+            .offset(skip)
+            .limit(limit)
         )
 
         res = await self.session.execute(query)
@@ -107,6 +114,20 @@ class ProductRepository(ProductRepositoryInterface):
             .where(Product.product_id == product_id)
             .values(is_active=False)
             .execution_options(synchronize_session="fetch")
+        )
+        res = await self.session.execute(query)
+
+        return res.rowcount > 0
+
+    async def increase_stock(self, product_id: int, quantity: int) -> bool:
+        """ Restore stock when a pending order is cancelled or deleted."""
+        if quantity <= 0:
+            return False
+
+        query = (
+            update(Product)
+            .where(Product.product_id == product_id)
+            .values(quantity=Product.quantity + quantity)
         )
         res = await self.session.execute(query)
 

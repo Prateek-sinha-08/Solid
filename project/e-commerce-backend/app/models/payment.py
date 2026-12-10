@@ -40,11 +40,11 @@ class Payment(Base):
     #each payment belongs to one order, and each order can have multiple payments. This is a one-to-many relationship.
     order: Mapped["Order"] = relationship(
         "Order",
-        back_populates="payments",
+        back_populates="payment",
         lazy="raise",
     )
 
     __table_args__ = (
         UniqueConstraint("order_id", name="uq_payment_order_id_positive"),
-        CheckConstraint("amount", "created_at", name="ck_payment_amount_positive"),
+        CheckConstraint("amount >= 0", name="ck_payment_amount_positive"),
     )

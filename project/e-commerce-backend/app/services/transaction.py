@@ -7,12 +7,16 @@ from app.repo.interface import (
     UserRepositoryInterface,
     OrderRepositoryInterface,
     PaymentRepositoryInterface,
+    OrderItemsRepositoryInterface,
+    ProductRepositoryInterface,
 )
 
 from app.repo.implementation import (
     UserRepository,
     OrderRepository,
     PaymentRepository,
+    OrderItemsRepository,
+    ProductRepository,
 )
 
 from app.services.uow import UnitOfWork
@@ -29,6 +33,8 @@ class TransactionUnitOfWork(UnitOfWork):
         self._users: UserRepositoryInterface | None = None
         self._orders: OrderRepositoryInterface | None = None
         self._payments: PaymentRepositoryInterface | None = None
+        self._order_items: OrderItemsRepositoryInterface | None = None
+        self._products: ProductRepositoryInterface | None = None
 
 
     @property
@@ -45,6 +51,16 @@ class TransactionUnitOfWork(UnitOfWork):
     def payments(self) -> PaymentRepositoryInterface:
         assert self._payments is not None
         return self._payments
+
+    @property
+    def order_items(self) -> OrderItemsRepositoryInterface:
+        assert self._order_items is not None
+        return self._order_items
+
+    @property
+    def products(self) -> ProductRepositoryInterface:
+        assert self._products is not None
+        return self._products
 
     async def __aenter__(self):
         self.session = self.session_factory() #create a new session
