@@ -2,7 +2,7 @@ from decimal import Decimal
 from typing import Callable
 
 from app.models.order import Order
-from app.models.orderitems import OrderItem
+from app.models.orderitems import OrderItems
 from app.services.dto import OrderLineInput
 from app.services.uow import UnitOfWork
 from app.services.exception import (
@@ -59,7 +59,7 @@ class OrderService:
             if await uow.users.get_user_by_id(user_id) is None:
                 raise NotFoundError(f"User not found.")
 
-            order_items = list[OrderItem] = []
+            order_items = list[OrderItems] = []
             total_price = Decimal("0.00")
 
             for line in normalized:
@@ -75,7 +75,7 @@ class OrderService:
                         f"Product {line.product_id} is not active."
                     )
 
-                if product.stock_quantity < line.quantity:
+                if product.quantity < line.quantity:
                     raise ConflictError(
                         f"Insufficient stock for product {line.product_id}."
                     )
@@ -167,7 +167,7 @@ class OrderService:
         Delete a pending order and restore reserved stock.
         Paid or cancelled orders cannot be deleted.
         """
-        async with self._uow_factory() as uow:
+        async with self.uow_factory() as uow:
             order = await uow.orders.get_order_by_id_for_update(order_id)
 
             if order is None or order.user_id != user_id:

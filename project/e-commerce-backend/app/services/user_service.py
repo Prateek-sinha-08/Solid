@@ -60,7 +60,7 @@ class UserService:
                     wallet_balance=initial_balance,
                 )
 
-                uow.users.add(user)
+                uow.users.create_user(user)
 
                 await uow.commit()
 
