@@ -71,6 +71,8 @@ class TransactionUnitOfWork(UnitOfWork):
         self._users = UserRepository(self.session)
         self._orders = OrderRepository(self.session)
         self._payments = PaymentRepository(self.session)
+        self._products = ProductRepository(self.session)
+        self._order_items = OrderItemsRepository(self.session)
 
         return self
 
@@ -90,7 +92,8 @@ class TransactionUnitOfWork(UnitOfWork):
             self._users = None
             self._orders = None
             self._payments = None
-
+            self._products = None
+            self._order_items = None
     
     async def commit(self) -> None:
         if self.session is None:
