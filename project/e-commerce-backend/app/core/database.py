@@ -5,6 +5,8 @@ from sqlalchemy.ext.asyncio import (
     create_async_engine,
     async_sessionmaker,
 )
+from sqlalchemy import text
+from app.models.base import Base
 
 from app.core.config import get_settings
 from app.core.logger import get_logger
@@ -44,4 +46,20 @@ async def get_db() -> AsyncIterator[AsyncSession]:
             raise
         finally:
             log.info("Database session closed")
+
+
+async def init_db():
+    try:
+    #test database connection
+        async with engine.begin() as conn:
+            await conn.execute(text("SELECT 1"))
+
+            # Dev only: create tables. Replace with Alembic in production.
+            await conn.run_sync(Base.metadata.create_all)
+
+        
+        log.info("Database connection successful.")
+    except Exception as e:
+        log.error(f"Database connection failed: {e}")
+        raise
     
