@@ -3,9 +3,9 @@ from app.core.logger import get_logger
 
 log = get_logger(__name__)
 
-router = APIRouter()
+router = APIRouter(prefix="/health", tags=["health"])
 
-@router.get("/health")
+@router.get("")
 async def health_check():
     log.info("Health check endpoint called.")
     return {
