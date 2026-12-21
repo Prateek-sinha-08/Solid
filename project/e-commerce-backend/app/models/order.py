@@ -71,7 +71,7 @@ class Order(Base):
         lazy="raise",
     )
 
-    payment: Mapped["Payment" | "None"] = relationship( #to access other table from this table, one to one relationship
+    payment: Mapped[Payment | None] = relationship( #to access other table from this table, one to one relationship
         "Payment",
         back_populates="order",
         uselist=False, #false because one order can have only one payment, and one payment can belong to only one order
